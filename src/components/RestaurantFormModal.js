@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import styled from 'styled-components';
 import ModalOverlay from './ModalOverlay';
 import TagSelector from './TagSelector';
-import { toast } from 'react-toastify';
 
 const ModalContent = styled.div`
   background: #2a2a2a;
@@ -81,6 +80,7 @@ const ErrorMessage = styled.p`
 // onSubmit is the function to call (addRestaurant, updateRestaurant, etc.)
 // listType is 'visited' or 'toVisit'
 function RestaurantFormModal({ restaurantToEdit, onSubmit, onClose, listType }) {
+  const fieldId = useId();
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [tags, setTags] = useState({});
@@ -151,7 +151,6 @@ function RestaurantFormModal({ restaurantToEdit, onSubmit, onClose, listType }) 
     } catch (err) {
       console.error("Error submitting restaurant form:", err);
       setError(err.message || 'Error saving restaurant. Please try again.');
-      toast.error(`Error: ${err.message || 'Could not save restaurant.'}`); // Show toast on error
     } finally {
       setLoading(false);
     }
@@ -162,16 +161,20 @@ function RestaurantFormModal({ restaurantToEdit, onSubmit, onClose, listType }) 
       <ModalContent onClick={e => e.stopPropagation()}>
         <CloseButton onClick={onClose} aria-label="Close">×</CloseButton>
         <h3 style={{ textAlign: 'center', marginTop: 0, marginBottom: '20px', color: '#00bcd4' }}>{title}</h3>
-        {error && <ErrorMessage>{error}</ErrorMessage>}
+        {error && <ErrorMessage role="alert">{error}</ErrorMessage>}
         <form onSubmit={handleSubmit}>
+          <label htmlFor={`${fieldId}-name`}>Restaurant name</label>
           <Input
+            id={`${fieldId}-name`}
             type="text"
             placeholder="Restaurant Name (e.g., Dogtown)"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
           />
+          <label htmlFor={`${fieldId}-address`}>Street address</label>
           <Input
+            id={`${fieldId}-address`}
             type="text"
             placeholder="Street Address (e.g., 691 Monroe Ave)"
             value={address}
