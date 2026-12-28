@@ -16,6 +16,19 @@ const ModalContent = styled.div`
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
 `;
 
+const FormDialog = styled(ModalOverlay).attrs({ as: 'dialog' })`
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  color: inherit;
+
+  &::backdrop {
+    background: transparent;
+  }
+`;
+
 const CloseButton = styled.button`
   position: absolute;
   top: 10px;
@@ -87,8 +100,45 @@ function RestaurantFormModal({ restaurantToEdit, onSubmit, onClose, listType }) 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const dialogRef = React.useRef(null);
+  const nameInput = React.useRef(null);
+  const titleId = React.useId();
   const isEditing = !!restaurantToEdit;
   const title = isEditing ? `Edit ${listType === 'visited' ? 'Visited' : 'To Visit'} Restaurant` : `Add ${listType === 'visited' ? 'Visited' : 'To Visit'} Restaurant`;
+
+  React.useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    const opener = document.activeElement;
+    dialog.showModal?.();
+    nameInput.current.focus();
+
+    return () => {
+      dialog.close?.();
+      opener?.focus();
+    };
+  }, []);
+
+  const dismiss = () => {
+    if (!loading) onClose();
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      dismiss();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+
+    // The available buttons change when a tag group opens or a save starts.
+    const controls = event.currentTarget.querySelectorAll('button:enabled, input:enabled');
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  };
 
   useEffect(() => {
     if (isEditing) {
@@ -114,6 +164,10 @@ function RestaurantFormModal({ restaurantToEdit, onSubmit, onClose, listType }) 
     if (!name || !address) {
       setError('Please fill in Name and Address fields');
       return;
+    }
+    // Disabling a focused button would leave focus on the document body.
+    if (document.activeElement === e.currentTarget.querySelector('button[type="submit"]')) {
+      nameInput.current.focus();
     }
     setLoading(true);
     setError('');
@@ -158,15 +212,26 @@ function RestaurantFormModal({ restaurantToEdit, onSubmit, onClose, listType }) 
   };
 
   return (
-    <ModalOverlay onClick={onClose}>
+    <FormDialog
+      ref={dialogRef}
+      aria-modal="true"
+      aria-labelledby={titleId}
+      onKeyDown={handleKeyDown}
+      onCancel={event => {
+        event.preventDefault();
+        dismiss();
+      }}
+      onClick={dismiss}
+    >
       <ModalContent onClick={e => e.stopPropagation()}>
-        <CloseButton onClick={onClose} aria-label="Close">×</CloseButton>
-        <h3 style={{ textAlign: 'center', marginTop: 0, marginBottom: '20px', color: '#00bcd4' }}>{title}</h3>
+        <CloseButton disabled={loading} onClick={dismiss} aria-label="Close">×</CloseButton>
+        <h3 id={titleId} style={{ textAlign: 'center', marginTop: 0, marginBottom: '20px', color: '#00bcd4' }}>{title}</h3>
         {error && <ErrorMessage>{error}</ErrorMessage>}
         <form onSubmit={handleSubmit}>
           <Input
             type="text"
             placeholder="Restaurant Name (e.g., Dogtown)"
+            ref={nameInput}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -186,7 +251,7 @@ function RestaurantFormModal({ restaurantToEdit, onSubmit, onClose, listType }) 
           </Button>
         </form>
       </ModalContent>
-    </ModalOverlay>
+    </FormDialog>
   );
 }
 

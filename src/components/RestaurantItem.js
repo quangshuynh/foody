@@ -3,7 +3,8 @@ import styled from 'styled-components';
 import Rating from './Rating';
 import Comments from './Comments';
 import TagDisplay from './TagDisplay';
-import { FaTrash, FaEdit, FaStar, FaComment, FaMapMarkerAlt, FaTags } from 'react-icons/fa';
+import EditRestaurantButton from './EditRestaurantButton';
+import { FaTrash, FaStar, FaComment, FaMapMarkerAlt, FaTags } from 'react-icons/fa';
 import { FiCopy } from 'react-icons/fi';
 import RatingModal from './RatingModal';
 import { useAuth } from '../contexts/AuthContext';
@@ -241,7 +242,7 @@ function RestaurantItem({ restaurant, openEditModal, removeRestaurant }) {
         />
         {isAuthenticated && (
           <>
-            <FaEdit onClick={handleEditClick} title="Edit" />
+            <EditRestaurantButton name={restaurant.name} onClick={handleEditClick} />
             <FaStar onClick={() => setShowRatingModal(true)} title="Rate" />
             <FaTrash onClick={handleRemove} title="Remove" />
           </>

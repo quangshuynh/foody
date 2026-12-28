@@ -44,7 +44,10 @@ const TagsContainer = styled.div`
   border-radius: 4px;
 `;
 
-const TagButton = styled.button.attrs({ type: 'button' })` // Explicitly set type="button"
+const TagButton = styled.button.attrs(props => ({
+  type: 'button',
+  'aria-pressed': props.$isSelected,
+}))`
   background: ${props => props.$isSelected ? '#00bcd4' : '#4a4a4a'};
   color: ${props => props.$isSelected ? '#1a1a1a' : '#f5f5f5'};
   border: none;
@@ -97,7 +100,7 @@ function TagSelector({ selectedTags, onTagsChange }) {
         const isOpen = openCategory === categoryKey;
         return (
           <CategorySection key={categoryKey}>
-            <CategoryHeader onClick={() => toggleCategory(categoryKey)}>
+            <CategoryHeader aria-expanded={isOpen} onClick={() => toggleCategory(categoryKey)}>
               {category.name}
               {isOpen ? <FaChevronUp /> : <FaChevronDown />}
             </CategoryHeader>
