@@ -1,12 +1,13 @@
 import React, { useState, useRef } from 'react';
 import styled from 'styled-components';
-import { FaTrash, FaMapMarkerAlt, FaEdit, FaStar, FaTags } from 'react-icons/fa'; 
+import { FaTrash, FaMapMarkerAlt, FaStar, FaTags } from 'react-icons/fa';
 import { FiCopy } from 'react-icons/fi';
 import { useAuth } from '../contexts/AuthContext';
 import { useMap } from '../contexts/MapContext';
 import Rating from './Rating';
 import RatingModal from './RatingModal'; 
-import TagDisplay from './TagDisplay'; 
+import TagDisplay from './TagDisplay';
+import EditRestaurantButton from './EditRestaurantButton';
 import { db } from '../firebaseConfig'; 
 import { doc, updateDoc, arrayUnion, arrayRemove, getDoc, Timestamp } from 'firebase/firestore';
 import { logAuditEvent } from '../services/auditLogService';
@@ -229,7 +230,7 @@ function VisitItem({ restaurant, removeToVisit, openEditModal }) {
        />
        {isAuthenticated && (
          <>
-           <FaEdit onClick={handleEditClick} title="Edit" /> 
+           <EditRestaurantButton name={restaurant.name} onClick={handleEditClick} />
            <FaStar onClick={() => setShowRatingModal(true)} title="Rate" />
            <FaTrash onClick={handleRemove} title="Remove" />
          </>
